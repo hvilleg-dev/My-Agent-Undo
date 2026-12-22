@@ -1,0 +1,1 @@
+{"session_id":"g-42","transcript_path":"/home/me/.gemini/tmp/g-42.json","cwd":"__CWD__","hook_event_name":"BeforeTool","timestamp":"2026-12-22T13:00:30Z","tool_name":"write_file","tool_input":{"file_path":"a.txt","content":"two"}}

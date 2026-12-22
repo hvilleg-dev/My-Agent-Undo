@@ -1,0 +1,69 @@
+{
+  "name": "my-agent-undo",
+  "version": "0.1.0",
+  "description": "My-Agent-Undo: per-turn undo and redo for AI coding agents (Claude Code, Codex, Gemini CLI, Cursor), untracked files included. Deshacer por turno para agentes de IA.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "my-agent-undo": "dist/cli.js",
+    "agent-undo": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "lint": "eslint . && tsc -p tsconfig.json --noEmit",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "new:adapter": "node scripts/new-adapter.mjs"
+  },
+  "keywords": [
+    "undo",
+    "redo",
+    "checkpoint",
+    "snapshot",
+    "rollback",
+    "ai-agents",
+    "coding-agent",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "cursor",
+    "hooks",
+    "git",
+    "deshacer",
+    "agentes-ia"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hvilleg-dev/My-Agent-Undo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hvilleg-dev/My-Agent-Undo/issues"
+  },
+  "homepage": "https://github.com/hvilleg-dev/My-Agent-Undo#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,25 @@
+name: Support a new agent / Soportar otro agente
+description: Ask for (or offer to build) an adapter for another coding agent.
+labels: [new-adapter, good first issue]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent / Agente
+      placeholder: Windsurf, Cline, Aider...
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to its hook docs / Enlace a la documentación de hooks
+  - type: textarea
+    id: events
+    attributes:
+      label: Which events mark the start and end of a turn? / ¿Qué eventos marcan inicio y fin de turno?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to build it (`npm run new:adapter <id>` gives you a start). / Quiero construirlo.

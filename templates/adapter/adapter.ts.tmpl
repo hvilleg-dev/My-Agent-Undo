@@ -1,0 +1,31 @@
+import { baseEvent, str, toolEvent } from './shared.js';
+import type { AgentAdapter } from './types.js';
+
+/**
+ * __NAME__ hooks.
+ * Docs checked: <link to the agent's hook docs>, <month year>.
+ * Fixtures: test/fixtures/__ID__/
+ *
+ * TODO: map the agent's event names below, and make passThrough print exactly what
+ * the agent needs to carry on unchanged (often nothing, sometimes `{}`).
+ */
+export const __CAMEL__: AgentAdapter = {
+  id: '__ID__',
+  displayName: '__NAME__',
+  // TODO: return true only for payloads that clearly come from this agent.
+  detect: (p) => '__ID___version' in p,
+  normalize(payload) {
+    const base = baseEvent('__ID__', payload);
+    switch (base.event) {
+      case 'PromptSubmitted': // TODO: the event sent when a turn starts
+        return { ...base, action: 'turn-start', prompt: str(payload.prompt) };
+      case 'TurnFinished': // TODO: the event sent when a turn ends
+        return { ...base, action: 'turn-end' };
+      case 'BeforeTool': // TODO: optional, before a tool runs
+        return toolEvent(base, payload);
+      default:
+        return base;
+    }
+  },
+  passThrough: () => ({ stdout: '', exitCode: 0 }),
+};

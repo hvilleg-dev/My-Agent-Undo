@@ -1,0 +1,26 @@
+name: Bug report
+description: Something did not undo, restore or snapshot as expected. / Algo no se deshizo o restauró bien.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: The command you ran, what you expected, what you got. Please leave out secrets and private code.
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version / Agente y versión
+      placeholder: Claude Code 2.1.x, Codex, Gemini CLI, Cursor...
+  - type: input
+    id: env
+    attributes:
+      label: OS, Node and git versions
+      placeholder: Windows 11, Node 22, git 2.47
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `my-agent-undo status` and `my-agent-undo list --limit 5`
+      render: text

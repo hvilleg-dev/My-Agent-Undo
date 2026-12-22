@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { __CAMEL__ } from '../src/agents/__ID__.js';
+import { fixture } from './helpers.js';
+
+describe('__NAME__ adapter', () => {
+  it('reads a turn start', () => {
+    const ev = __CAMEL__.normalize(JSON.parse(fixture('__ID__', 'turn-start', '/tmp/project')));
+    expect(ev.action).toBe('turn-start');
+    expect(ev.cwd).toBe('/tmp/project');
+    expect(ev.prompt).toBeTruthy();
+  });
+
+  it('lets the agent carry on unchanged', () => {
+    const ev = __CAMEL__.normalize(JSON.parse(fixture('__ID__', 'turn-start', '/tmp/project')));
+    expect(__CAMEL__.passThrough(ev).exitCode).toBe(0);
+  });
+});

@@ -1,0 +1,1 @@
+{"conversation_id":"c-7","generation_id":"g-1","hook_event_name":"beforeSubmitPrompt","cursor_version":"2.3.0","workspace_roots":["__CWD__"],"prompt":"Split utils.ts into smaller files","attachments":[]}
