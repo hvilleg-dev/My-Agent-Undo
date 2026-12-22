@@ -224,3 +224,19 @@ describe('gc and clear', () => {
     expect(sh(dir, 'for-each-ref', 'refs/my-agent-undo').trim()).toBe('');
   });
 });
+
+describe('line endings', () => {
+  it('keeps LF and CRLF files byte for byte even with core.autocrlf=true', async () => {
+    const dir = makeRepo();
+    sh(dir, 'config', 'core.autocrlf', 'true');
+    write(dir, 'lf.txt', 'a\nb\n');
+    write(dir, 'crlf.txt', 'a\r\nb\r\n');
+    const store = await openStore(dir, { create: true });
+    const snap = (await takeSnapshot(store, { kind: 'manual' })).snapshot;
+    write(dir, 'lf.txt', 'changed\n');
+    write(dir, 'crlf.txt', 'changed\n');
+    await restoreSnapshot(store, snap);
+    expect(read(dir, 'lf.txt')).toBe('a\nb\n');
+    expect(read(dir, 'crlf.txt')).toBe('a\r\nb\r\n');
+  });
+});

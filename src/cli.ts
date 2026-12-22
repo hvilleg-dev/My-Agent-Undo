@@ -190,7 +190,7 @@ export async function main(argv: string[]): Promise<number> {
       }
       const a = resolveSnapshot(snaps, rest[0] ?? '1');
       const b = rest[1] ? resolveSnapshot(snaps, rest[1]).tree : (await writeWorktreeTree(store)).tree;
-      const gitArgs = ['--no-pager', '-c', 'color.ui=auto', 'diff', values.stat ? '--stat' : '--patch', a.tree, b];
+      const gitArgs = ['--no-pager', '-c', 'color.ui=auto', '-c', 'core.autocrlf=false', 'diff', values.stat ? '--stat' : '--patch', a.tree, b];
       if (paths.length) gitArgs.push('--', ...paths.map((p) => `:(literal)${p}`));
       return gitInherit(gitArgs, { cwd: store.root, env: storeEnv(store) });
     }

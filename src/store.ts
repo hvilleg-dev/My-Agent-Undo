@@ -99,17 +99,17 @@ function findPrivateRoot(start: string): string | undefined {
 export async function openStore(cwd: string, opts: OpenOptions = {}): Promise<Store> {
   const dir = resolve(cwd);
   if (!existsSync(dir)) throw new StoreError(`folder does not exist: ${dir}`);
-  const probe = await git(['rev-parse', '--is-bare-repository', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'], {
+  const probe = await git(['rev-parse', '--is-bare-repository', '--show-toplevel', '--absolute-git-dir'], {
     cwd: dir,
     check: false,
   });
   if (probe.code === 0) {
-    const [bare, top, gitDirRaw, commonRaw] = probe.stdout.trim().split('\n');
+    const [bare, top, gitDirRaw] = probe.stdout.trim().split('\n');
     if (bare === 'true' || !top || !gitDirRaw) throw new StoreError('bare repositories have no working files to snapshot');
     const gitDir = resolve(gitDirRaw);
-    const common = resolve(dir, commonRaw ?? gitDirRaw);
-    // Linked worktrees share refs with the main one, so each gets its own ref folder.
-    const linked = gitDir !== common;
+    // Linked worktrees share refs with the main one, so each gets its own catalog.
+    // Their git directory has a `commondir` file (comparing paths breaks on Windows short names).
+    const linked = existsSync(join(gitDir, 'commondir'));
     const catalogRef = linked ? `refs/my-agent-undo/wt-${basename(gitDir)}/catalog` : 'refs/my-agent-undo/catalog';
     const stateDir = join(gitDir, 'my-agent-undo');
     if (opts.create) mkdirSync(stateDir, { recursive: true });
@@ -144,8 +144,14 @@ export function storeEnv(store: Store, extra: Record<string, string> = {}): Reco
   return { ...extra };
 }
 
+/**
+ * Settings for every git call on the store: snapshots keep files byte for byte, whatever
+ * `core.autocrlf` says (otherwise a restore on Windows could turn LF files into CRLF).
+ */
+const STORE_CONFIG = ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'core.eol=lf'];
+
 export function storeGit(store: Store, args: string[], extra: { env?: Record<string, string>; input?: string; check?: boolean } = {}) {
-  return git(args, { cwd: store.root, env: storeEnv(store, extra.env), input: extra.input, check: extra.check });
+  return git([...STORE_CONFIG, ...args], { cwd: store.root, env: storeEnv(store, extra.env), input: extra.input, check: extra.check });
 }
 
 function tempIndexPath(store: Store): string {
@@ -186,7 +192,7 @@ async function addAndWrite(store: Store, indexFile: string): Promise<TreeResult>
   // --ignore-errors: a file that cannot be read must not stop the whole snapshot.
   const add = await storeGit(
     store,
-    ['-c', 'core.safecrlf=false', 'add', '-A', '--ignore-errors', '--pathspec-from-file=-', '--pathspec-file-nul'],
+    ['add', '-A', '--ignore-errors', '--pathspec-from-file=-', '--pathspec-file-nul'],
     { env, input: specs.join('\0') + '\0', check: false },
   );
   const unreadable = [...add.stderr.matchAll(/unable to (?:index|read|stat) file '?([^'\n]+)'?/g)].map((m) => m[1] ?? '');
