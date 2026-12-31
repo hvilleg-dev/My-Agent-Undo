@@ -93,3 +93,17 @@ describe('init', () => {
     expect(() => installHooks(['gemini-cli'], { root })).toThrow(/not a JSON object/);
   });
 });
+
+describe('commandOnPath', () => {
+  it('finds a program on PATH and misses one that is not there', async () => {
+    const { commandOnPath } = await import('../src/install/index.js');
+    const dir = tempDir();
+    writeFileSync(join(dir, 'my-agent-undo'), '#!/bin/sh\n');
+    writeFileSync(join(dir, 'tool.CMD'), '@echo off\n');
+    expect(commandOnPath('my-agent-undo', { PATH: dir }, 'linux')).toBe(true);
+    expect(commandOnPath('nope-not-here --flag', { PATH: dir }, 'linux')).toBe(false);
+    expect(commandOnPath('tool hook --agent x', { Path: dir, PATHEXT: '.EXE;.CMD' }, 'win32')).toBe(true);
+    expect(commandOnPath(`"${join(dir, 'my-agent-undo')}" hook`, {}, 'linux')).toBe(true);
+    expect(commandOnPath('', { PATH: dir }, 'linux')).toBe(false);
+  });
+});

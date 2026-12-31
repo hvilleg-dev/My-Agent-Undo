@@ -1,5 +1,7 @@
 # Architecture
 
+**English** · [Español](ARCHITECTURE.es.md)
+
 ```
 agent hook ──JSON on stdin──▶ my-agent-undo hook --agent <id>
                                  │

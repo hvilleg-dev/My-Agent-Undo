@@ -1,4 +1,6 @@
-# Agents · Agentes
+# Agents
+
+**English** · [Español](agents.es.md)
 
 What My-Agent-Undo writes for each agent, the docs it was checked against, and known limits. Formats change often: if something here is out of date, please open an issue with a link to the new docs.
 
@@ -31,6 +33,6 @@ What My-Agent-Undo writes for each agent, the docs it was checked against, and k
 - Events: `beforeSubmitPrompt`, `stop`, and with `--per-tool` `afterFileEdit` (a snapshot after each edit, since Cursor has no "before edit" event that is not a permission hook).
 - Reply: `{"continue":true}` for `beforeSubmitPrompt`, `{}` otherwise. My-Agent-Undo never registers permission hooks in Cursor, so it can never approve a command for you.
 
-## Not supported yet · Todavía no
+## Not supported yet
 
 Windsurf, Cline, Roo Code, Aider, GitHub Copilot CLI, Amp. Each is a good first adapter: `npm run new:adapter <id>`.

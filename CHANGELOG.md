@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-31
+
+- `init` warns when `my-agent-undo` (or the `--command` you gave) is not on your `PATH`, since the agents could not run the hooks.
+- `uninstall` says "no My-Agent-Undo hooks in" for a config file that had none, instead of "already up to date".
+- Windows: linked worktrees are found by their `commondir` file, and snapshots keep line endings byte for byte whatever `core.autocrlf` says.
+- Docs: Spanish versions of the README, CONTRIBUTING, SECURITY, ARCHITECTURE and agent docs (`*.es.md`), a code of conduct, an animated terminal demo and a comparison with git and built-in checkpoints.
+
 ## 0.1.0 - 2026-12-22
 
 First version.

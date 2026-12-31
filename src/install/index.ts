@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, isAbsolute, join } from 'node:path';
 
 export type Scope = 'project' | 'user';
 
@@ -206,4 +206,25 @@ export function installHooks(agents: string[], o: InstallOptions): InstallResult
     results.push({ agent, file, changed: !unchanged, note: target.note?.(o), content });
   }
   return results;
+}
+
+/**
+ * True when the first word of `command` can be run: a path that exists, or a program
+ * found on `PATH` (with `PATHEXT` endings on Windows). Hooks fail quietly when it cannot,
+ * so `init` uses this to warn early.
+ */
+export function commandOnPath(command: string, env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): boolean {
+  const first = command.trim().match(/^"([^"]+)"|^(\S+)/);
+  const program = first?.[1] ?? first?.[2];
+  if (!program) return false;
+  const win = platform === 'win32';
+  const exts = win ? ['', ...(env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean)] : [''];
+  const withExt = (base: string) => exts.some((e) => existsSync(base + e) || (win && existsSync(base + e.toLowerCase())));
+  if (isAbsolute(program) || program.includes('/') || (win && program.includes('\\'))) return withExt(program);
+  const pathVar = env.PATH ?? env.Path ?? '';
+  const sep = win ? ';' : delimiter;
+  return pathVar
+    .split(sep)
+    .filter(Boolean)
+    .some((dir) => withExt(join(dir, program)));
 }

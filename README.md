@@ -1,29 +1,31 @@
 # My-Agent-Undo
 
+**English** · [Español](README.es.md)
+
 **Per-turn undo and redo for AI coding agents, untracked files included.**
 Works with Claude Code, OpenAI Codex CLI, Gemini CLI and Cursor.
 
 [![CI](https://github.com/hvilleg-dev/My-Agent-Undo/actions/workflows/ci.yml/badge.svg)](https://github.com/hvilleg-dev/My-Agent-Undo/actions/workflows/ci.yml)
-![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-
-> 🇪🇸 **Español:** deshace, turno por turno, lo que hizo un agente de IA en tu código. [Ver la sección en español](#español).
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933)
+![No telemetry](https://img.shields.io/badge/telemetry-none-brightgreen)
 
 When an agent breaks something, getting back is hard: `git checkout` only knows what you committed, the agent's shell commands left no trace, and the new files it created are not tracked at all. My-Agent-Undo takes a snapshot of your working files every time an agent turn starts and ends, without touching your commits, branches or staging area. Then one command takes you back.
 
-```text
-$ my-agent-undo list
-→ 1  12s ago   claude-code  after turn  [1797945709261-6063]
-  2  3m ago    claude-code  before turn: Refactor the login flow  [1797945709034-b6fc]
-  3  9m ago    claude-code  after turn  [1797945702210-91ce]
+<p align="center"><img src="docs/assets/demo.svg" alt="Terminal demo: my-agent-undo list shows the snapshots of each agent turn, undo goes back to before the last turn, redo goes forward again" width="760"></p>
 
-$ my-agent-undo undo
-Went back to snapshot 1797945709034-b6fc (before turn: Refactor the login flow, 3m ago).
-  changed      src/auth/login.ts
-  removed      src/auth/session-v2.ts
-  restored     src/auth/legacy.ts
+## Why not git or the agent's own checkpoints?
 
-$ my-agent-undo redo      # changed your mind? go forward again
-```
+| | `git stash` / `checkout` | An agent's built-in checkpoints | My-Agent-Undo |
+| --- | --- | --- | --- |
+| Files the agent created (untracked) | Only if you remember `-u` | Usually only files its edit tool touched | Yes |
+| Changes made by shell commands (`sed`, scripts, codegen) | Yes, if committed or stashed | Often not tracked | Yes |
+| Taken automatically on every turn | No | Yes | Yes |
+| Same history across agents | Yes | No, one agent only | Yes |
+| Touches your commits, branches or index | Yes | No | No |
+| Undo the undo | Not easily | Varies | Yes, every restore is saved first |
+
+It does not replace commits. It is the safety net for the minutes between them.
 
 ## Install
 
@@ -133,34 +135,24 @@ console.log(await listSnapshots(store));
 await undo(store);
 ```
 
+## FAQ
+
+**Does it slow the agent down?** Each snapshot is one `git add` into a temporary index that starts from a copy of yours, so in most projects it takes a fraction of a second. Nothing changes for the model or the prompt.
+
+**Where do the snapshots go when I push?** Nowhere: they live behind a hidden ref that `git push` never sends. Only `git push --mirror` or copying the `.git` folder takes them along.
+
+**Can it undo my own edits too?** Yes. If you changed files after the last snapshot, the first `undo` saves them and puts them aside, so `redo` brings them back. `snap` lets you save a point by hand at any time.
+
+**How do I remove it?** `my-agent-undo uninstall` takes its hooks out of each agent's config (your own hooks stay), and `my-agent-undo clear --yes` deletes the snapshots.
+
+**The hooks do nothing.** Check that `my-agent-undo` is on the `PATH` the agent sees (`init` warns you when it is not), and look at `.git/my-agent-undo/hook.log`. In Codex, approve the hooks with `/hooks` first.
+
 ## Contributing
 
-Contributions are welcome, and adding an agent is a good first one: `npm run new:adapter <agent-id>` scaffolds the adapter, a fixture and a test. See [CONTRIBUTING.md](CONTRIBUTING.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+Contributions are welcome, and adding an agent is a good first one: `npm run new:adapter <agent-id>` scaffolds the adapter, a fixture and a test. See [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md) and the [good first issues](docs/good-first-issues.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems as [SECURITY.md](SECURITY.md) explains.
+
+Issues and pull requests in Spanish are welcome too.
 
 ## License
 
 [MIT](LICENSE)
-
----
-
-## Español
-
-**My-Agent-Undo deshace, turno por turno, lo que hizo un agente de IA en tu código**, incluidos los archivos nuevos que git todavía no sigue. Funciona con Claude Code, Codex, Gemini CLI y Cursor.
-
-Cada vez que el agente empieza y termina un turno, guarda una foto de tus archivos sin tocar tus commits, ramas ni el área de preparación (staging). Si el agente rompe algo, vuelves atrás con un comando.
-
-```bash
-npm install -g my-agent-undo
-my-agent-undo init --agent claude-code   # o codex, gemini-cli, cursor, all
-my-agent-undo list                       # ver las fotos, la más reciente primero
-my-agent-undo undo                       # volver a antes del último cambio del agente
-my-agent-undo redo                       # volver a avanzar
-my-agent-undo diff 2                     # qué cambió desde la foto 2
-my-agent-undo restore 3 -- src/app.ts    # restaurar solo un archivo
-```
-
-- **Toda restauración se puede deshacer:** antes de cambiar algo, guarda tus archivos actuales.
-- **No toca** tus commits, ramas, el staging ni los archivos ignorados (`.env`, `node_modules`).
-- **Privado:** todo queda en tu disco, dentro de `.git`. No envía nada al modelo ni a internet, y no tiene telemetría.
-- **Configuración** opcional en `.my-agent-undo.json` (cuántas fotos guardar, tamaño máximo de archivo, patrones a excluir).
-- **¿Quieres aportar?** Agregar un agente nuevo es una buena primera contribución: `npm run new:adapter <id>`. Las issues y PR en español son bienvenidas.
