@@ -2,6 +2,8 @@
 
 [English](README.md) · **Español**
 
+<p align="center"><img src="docs/assets/banner.png" alt="My-Agent-Undo: deshacer y rehacer por turno lo que hizo un agente de IA, incluidos los archivos nuevos" width="820"></p>
+
 **Deshacer y rehacer turno por turno lo que hizo un agente de IA en tu código, incluidos los archivos nuevos.**
 Funciona con Claude Code, OpenAI Codex CLI, Gemini CLI y Cursor.
 
@@ -12,7 +14,21 @@ Funciona con Claude Code, OpenAI Codex CLI, Gemini CLI y Cursor.
 
 Cuando un agente rompe algo, volver atrás cuesta: `git checkout` solo conoce lo que ya guardaste en un commit, los comandos que el agente corrió en la terminal no dejan rastro y los archivos nuevos que creó ni siquiera están en git. My-Agent-Undo guarda una foto (snapshot) de tus archivos cada vez que un turno del agente empieza y termina, sin tocar tus commits, ramas ni el área de preparación (staging). Después, un solo comando te lleva de vuelta.
 
-<p align="center"><img src="docs/assets/demo.svg" alt="Demostración en la terminal: my-agent-undo list muestra las fotos de cada turno del agente, undo vuelve a antes del último turno y redo vuelve a avanzar" width="760"></p>
+<p align="center"><img src="docs/assets/how-it-works.es.png" alt="Diagrama: se toma una foto antes y después de cada turno del agente; my-agent-undo undo vuelve a la foto de antes del turno y redo vuelve a avanzar" width="820"></p>
+
+## Así se ve
+
+**1. Lo configuras una vez en tu proyecto.**
+
+<img src="docs/assets/screenshot-init.png" alt="Terminal: my-agent-undo init añade los hooks UserPromptSubmit y Stop a .claude/settings.local.json" width="820">
+
+**2. Después de que el agente trabaja, ves cada turno y qué cambió.**
+
+<img src="docs/assets/screenshot-list.png" alt="Terminal: my-agent-undo list muestra la foto de antes y de después de un turno, y diff --stat muestra tres archivos cambiados" width="820">
+
+**3. Un comando deshace todo el turno, incluidos los archivos nuevos. Otro lo vuelve a aplicar.**
+
+<img src="docs/assets/screenshot-undo-redo.png" alt="Terminal: my-agent-undo undo restaura legacy.ts, revierte login.ts y borra session-v2.ts; redo hace lo contrario" width="820">
 
 ## ¿Por qué no basta con git o con los puntos de control del agente?
 
