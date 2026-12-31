@@ -2,6 +2,8 @@
 
 **English** · [Español](README.es.md)
 
+<p align="center"><img src="docs/assets/banner.png" alt="My-Agent-Undo: per-turn undo and redo for AI coding agents, untracked files included" width="820"></p>
+
 **Per-turn undo and redo for AI coding agents, untracked files included.**
 Works with Claude Code, OpenAI Codex CLI, Gemini CLI and Cursor.
 
@@ -12,7 +14,21 @@ Works with Claude Code, OpenAI Codex CLI, Gemini CLI and Cursor.
 
 When an agent breaks something, getting back is hard: `git checkout` only knows what you committed, the agent's shell commands left no trace, and the new files it created are not tracked at all. My-Agent-Undo takes a snapshot of your working files every time an agent turn starts and ends, without touching your commits, branches or staging area. Then one command takes you back.
 
-<p align="center"><img src="docs/assets/demo.svg" alt="Terminal demo: my-agent-undo list shows the snapshots of each agent turn, undo goes back to before the last turn, redo goes forward again" width="760"></p>
+<p align="center"><img src="docs/assets/how-it-works.png" alt="Diagram: a snapshot is taken before and after each agent turn; my-agent-undo undo goes back to the snapshot before the turn and redo goes forward again" width="820"></p>
+
+## See it in action
+
+**1. Set it up once in your project.**
+
+<img src="docs/assets/screenshot-init.png" alt="Terminal: my-agent-undo init adds the UserPromptSubmit and Stop hooks to .claude/settings.local.json" width="820">
+
+**2. After the agent works, see each turn and what it changed.**
+
+<img src="docs/assets/screenshot-list.png" alt="Terminal: my-agent-undo list shows the snapshot before and after a turn, and diff --stat shows three files changed" width="820">
+
+**3. One command undoes the whole turn, new files included. Another brings it back.**
+
+<img src="docs/assets/screenshot-undo-redo.png" alt="Terminal: my-agent-undo undo restores legacy.ts, reverts login.ts and removes session-v2.ts; redo does the opposite" width="820">
 
 ## Why not git or the agent's own checkpoints?
 
