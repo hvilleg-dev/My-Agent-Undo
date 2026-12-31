@@ -34,4 +34,4 @@ Tests create temporary git repositories, so they need `git` on your `PATH`.
 
 ## Releases
 
-[SemVer](https://semver.org). Until 1.0, minor versions may change the CLI. See `CHANGELOG.md`.
+[SemVer](https://semver.org). Until 1.0, minor versions may change the CLI. See `CHANGELOG.md` and [docs/RELEASING.md](docs/RELEASING.md).
