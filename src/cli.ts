@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { formatChanges, formatList, ago, describe } from './format.js';
 import { gitInherit } from './git.js';
 import { handleHook } from './hook.js';
-import { INSTALLABLE_AGENTS, installHooks, type Scope } from './install/index.js';
+import { commandOnPath, INSTALLABLE_AGENTS, installHooks, type Scope } from './install/index.js';
 import { clearAll, currentPosition, gc, redo, resolveSnapshot, restoreSnapshot, type RestoreResult, undo } from './restore.js';
 import { listSnapshots, openStore, readCursor, storeEnv, StoreError, takeSnapshot, writeCursor, writeWorktreeTree } from './store.js';
 
@@ -156,13 +156,29 @@ export async function main(argv: string[]): Promise<number> {
         dryRun: values['dry-run'],
       });
       for (const r of results) {
-        const state = r.changed ? (values['dry-run'] ? 'would update' : remove ? 'removed hooks from' : 'updated') : 'already up to date:';
+        const state = r.changed
+          ? values['dry-run']
+            ? 'would update'
+            : remove
+              ? 'removed hooks from'
+              : 'updated'
+          : remove
+            ? 'no My-Agent-Undo hooks in'
+            : 'already up to date:';
         console.log(`${r.agent.padEnd(11)} ${state} ${r.file}`);
         if (values['dry-run'] && r.changed) console.log(r.content);
         if (r.note && r.changed) console.log(`            ${r.note}`);
       }
       if (!remove && !values['dry-run']) {
         console.log('\nDone. A snapshot is taken when each agent turn starts and ends. Try: my-agent-undo list');
+        const command = values.command ?? 'my-agent-undo';
+        if (!commandOnPath(command)) {
+          console.log(
+            `\nHeads up: "${command.split(' ')[0]}" is not on your PATH, so the agents cannot run the hooks yet.` +
+              '\nInstall it globally (npm install -g my-agent-undo) or run init again with' +
+              '\n--command "npx --no-install my-agent-undo" (or the full path to dist/cli.js).',
+          );
+        }
       }
       return 0;
     }

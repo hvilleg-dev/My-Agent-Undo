@@ -1,6 +1,12 @@
 # Security
 
-Please report security problems privately through [GitHub security advisories](https://github.com/hvilleg-dev/My-Agent-Undo/security/advisories/new), not in public issues. / Reporta los problemas de seguridad en privado.
+**English** · [Español](SECURITY.es.md)
+
+Please report security problems privately through [GitHub security advisories](https://github.com/hvilleg-dev/My-Agent-Undo/security/advisories/new), not in public issues. Include what you ran, what happened and, if you can, a small folder or script that shows it.
+
+## Supported versions
+
+Fixes go into the newest release. Until 1.0, please upgrade to the latest version before reporting.
 
 ## What My-Agent-Undo does with your files
 

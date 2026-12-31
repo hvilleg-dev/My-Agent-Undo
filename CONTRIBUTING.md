@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for helping! Issues and pull requests in English or Spanish are welcome. / ¡Gracias! Puedes escribir en inglés o en español.
+**English** · [Español](CONTRIBUTING.es.md)
+
+Thanks for helping! Issues and pull requests in English or Spanish are welcome. By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Setup
 
@@ -27,6 +29,7 @@ Tests create temporary git repositories, so they need `git` on your `PATH`.
 - **Nothing leaves the machine.** No network calls, no telemetry.
 - **No copyleft dependencies** (GPL, AGPL, LGPL, SSPL). CI checks this with `npm run check:licenses`. Runtime dependencies: please ask first; today there are none.
 - Add a line to `CHANGELOG.md` under "Unreleased".
+- If you change `README.md` or another document that has a Spanish version (`*.es.md`), update both, or say in the pull request that the Spanish one still needs it.
 - Keep messages to people short and plain.
 
 ## Releases

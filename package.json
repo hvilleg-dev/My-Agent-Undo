@@ -1,7 +1,7 @@
 {
   "name": "my-agent-undo",
-  "version": "0.1.0",
-  "description": "My-Agent-Undo: per-turn undo and redo for AI coding agents (Claude Code, Codex, Gemini CLI, Cursor), untracked files included. Deshacer por turno para agentes de IA.",
+  "version": "0.1.1",
+  "description": "Per-turn undo and redo for AI coding agents (Claude Code, Codex CLI, Gemini CLI, Cursor), untracked files included. Deshacer por turno para agentes de IA.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
@@ -19,6 +19,7 @@
   "files": [
     "dist",
     "README.md",
+    "README.es.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
@@ -45,7 +46,18 @@
     "hooks",
     "git",
     "deshacer",
-    "agentes-ia"
+    "agentes-ia",
+    "checkpoints",
+    "rewind",
+    "restore",
+    "time-machine",
+    "ai",
+    "ai-coding",
+    "llm",
+    "developer-tools",
+    "cli",
+    "openai-codex",
+    "safety-net"
   ],
   "repository": {
     "type": "git",
