@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, parse, resolve } from 'node:path';
+import { basename, dirname, join, posix, resolve, win32 } from 'node:path';
 import { type Config, loadConfig } from './config.js';
 import { git } from './git.js';
 
@@ -80,9 +80,31 @@ export interface OpenOptions {
   create?: boolean;
 }
 
-function isUnsafeRoot(dir: string): boolean {
-  const abs = resolve(dir);
-  return abs === resolve(homedir()) || abs === parse(abs).root;
+function realOrSelf(p: string): string {
+  try {
+    return realpathSync.native(p);
+  } catch {
+    return p;
+  }
+}
+
+/**
+ * True for the home folder or a filesystem/drive root, where a private store would snapshot
+ * (and a restore could delete) far more than one project. Paths are compared the way the
+ * system does: through symlinks, without a trailing separator, and ignoring letter case on
+ * Windows and macOS, so `c:\users\me` is caught as well as `C:\Users\Me`.
+ */
+export function isUnsafeRoot(dir: string, home: string = homedir(), platform: NodeJS.Platform = process.platform): boolean {
+  const p = platform === 'win32' ? win32 : posix;
+  const norm = (x: string) => {
+    let out = p.resolve(platform === process.platform ? realOrSelf(x) : x);
+    const root = p.parse(out).root;
+    while (out.length > root.length && /[\\/]$/.test(out)) out = out.slice(0, -1);
+    return platform === 'win32' || platform === 'darwin' ? out.toLowerCase() : out;
+  };
+  const abs = norm(dir);
+  if (abs === norm(p.parse(abs).root)) return true;
+  return home !== '' && abs === norm(home);
 }
 
 function findPrivateRoot(start: string): string | undefined {

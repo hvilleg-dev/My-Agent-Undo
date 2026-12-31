@@ -188,6 +188,22 @@ describe('folders that are not git repositories', () => {
     }
   });
 
+  it('spots the home folder and drive roots however the path is written', async () => {
+    const { isUnsafeRoot } = await import('../src/store.js');
+    // Windows: letter case, trailing separators and forward slashes do not matter.
+    expect(isUnsafeRoot('c:\\users\\me', 'C:\\Users\\Me', 'win32')).toBe(true);
+    expect(isUnsafeRoot('C:/Users/Me/', 'C:\\Users\\Me', 'win32')).toBe(true);
+    expect(isUnsafeRoot('C:\\', 'C:\\Users\\Me', 'win32')).toBe(true);
+    expect(isUnsafeRoot('d:/', 'C:\\Users\\Me', 'win32')).toBe(true);
+    expect(isUnsafeRoot('C:\\Users\\Me\\project', 'C:\\Users\\Me', 'win32')).toBe(false);
+    // Linux is case-sensitive; macOS is not.
+    expect(isUnsafeRoot('/home/me/', '/home/me', 'linux')).toBe(true);
+    expect(isUnsafeRoot('/', '/home/me', 'linux')).toBe(true);
+    expect(isUnsafeRoot('/home/Me', '/home/me', 'linux')).toBe(false);
+    expect(isUnsafeRoot('/Users/Me', '/Users/me', 'darwin')).toBe(true);
+    expect(isUnsafeRoot('/home/me/project', '/home/me', 'linux')).toBe(false);
+  });
+
   it('does not create anything when only reading', async () => {
     const dir = tempDir();
     const store = await openStore(dir);
