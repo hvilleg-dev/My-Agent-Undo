@@ -34,4 +34,4 @@ Las pruebas crean repositorios de git temporales, así que necesitan `git` en tu
 
 ## Versiones
 
-[SemVer](https://semver.org/lang/es/). Hasta la 1.0, las versiones menores pueden cambiar la línea de comandos. Mira `CHANGELOG.md`.
+[SemVer](https://semver.org/lang/es/). Hasta la 1.0, las versiones menores pueden cambiar la línea de comandos. Mira `CHANGELOG.md` y [docs/RELEASING.es.md](docs/RELEASING.es.md).
